@@ -1,0 +1,562 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════
+   BZR — RETRO OS DESIGN SYSTEM
+   Inspired by Poolsuite, Win95, early Mac OS
+   ═══════════════════════════════════════════════ */
+
+:root {
+  /* ─── Core Palette ─── */
+  --bzr-cream: #F0E4D4;
+  --bzr-cream-dark: #E0D0BC;
+  --bzr-cream-light: #FAF4EA;
+  --bzr-black: #1A1A1A;
+  --bzr-white: #FEFEFE;
+
+  /* Brand accents from moodboard */
+  --bzr-purple: #6D0078;
+  --bzr-red: #BB1200;
+  --bzr-yellow: #A8A100;
+  --bzr-teal: #4A9F6E;
+
+  /* UI chrome */
+  --bzr-border: #1A1A1A;
+  --bzr-border-light: #8E8E8E;
+  --bzr-surface: #C8C0B4;
+  --bzr-surface-light: #D8D0C4;
+  --bzr-surface-raised: #D4CBC0;
+  --bzr-surface-sunken: #B8B0A4;
+
+  /* Window chrome */
+  --titlebar-bg: #A8A098;
+  --titlebar-active: #6D0078;
+  --titlebar-text: #FEFEFE;
+  --titlebar-height: 28px;
+  --menubar-height: 26px;
+
+  /* Win95-style 3D borders */
+  --bevel-highlight: #F4EDE4;
+  --bevel-shadow: #808080;
+  --bevel-dark-shadow: #404040;
+
+  /* Spacing */
+  --window-border-width: 2px;
+}
+
+/* ─── Custom cursor ─── */
+/* Uses the system default retro cursor; you can replace with a custom .cur file */
+
+/* ─── Base ─── */
+@layer base {
+  * {
+    @apply border-neutral-800;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+    image-rendering: auto;
+  }
+
+  body {
+    font-family: 'VT323', 'Courier New', monospace;
+    @apply text-neutral-900 antialiased touch-none;
+    background-color: var(--bzr-cream);
+    font-size: 16px;
+    cursor: default;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Press Start 2P', 'VT323', monospace;
+    @apply font-normal tracking-normal;
+    line-height: 1.6;
+  }
+
+  /* Pixel-font sizing */
+  h1 { font-size: 18px; }
+  h2 { font-size: 14px; }
+  h3 { font-size: 11px; }
+}
+
+@layer components {
+
+  /* ═════════════════════════════════════════
+     RETRO MENU BAR (top)
+     ═════════════════════════════════════════ */
+  .macos-menubar {
+    @apply fixed top-0 left-0 right-0 flex items-center justify-between px-2;
+    height: var(--menubar-height);
+    background: var(--bzr-surface);
+    border-bottom: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 0 1px 0 var(--bevel-highlight),
+      0 1px 0 var(--bevel-dark-shadow);
+    z-index: 9999;
+    color: var(--bzr-black);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+  }
+
+  .macos-menubar .menu-item {
+    @apply px-2 py-1 cursor-pointer;
+    transition: none;
+  }
+  .macos-menubar .menu-item:hover {
+    background: var(--bzr-purple);
+    color: var(--bzr-white);
+  }
+
+  /* ═════════════════════════════════════════
+     RETRO OS WINDOW
+     ═════════════════════════════════════════ */
+  .macos-window {
+    @apply absolute overflow-hidden;
+    border-radius: 0;
+    background: var(--bzr-cream-light);
+    border: var(--window-border-width) solid var(--bzr-border);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow),
+      3px 3px 0 rgba(0, 0, 0, 0.25);
+    transition: none;
+  }
+  .macos-window.focused {
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow),
+      4px 4px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* ─── Window Title Bar ─── */
+  .macos-titlebar {
+    @apply flex items-center px-1 select-none cursor-move relative;
+    height: var(--titlebar-height);
+    background: var(--titlebar-bg);
+    border-bottom: 1px solid var(--bzr-border);
+    gap: 0;
+  }
+  .macos-window.focused .macos-titlebar {
+    background: var(--titlebar-active);
+  }
+  .macos-titlebar .title-text {
+    @apply flex-1 text-center pointer-events-none truncate;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--bzr-black);
+    letter-spacing: 0;
+    position: static;
+  }
+  .macos-window.focused .macos-titlebar .title-text {
+    color: var(--bzr-white);
+  }
+
+  /* ─── Retro Window Buttons (replace traffic lights) ─── */
+  .traffic-lights {
+    @apply flex items-center relative z-10;
+    gap: 2px;
+  }
+  .traffic-light {
+    @apply flex items-center justify-center;
+    width: 18px;
+    height: 18px;
+    border-radius: 0;
+    background: var(--bzr-surface);
+    border: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow);
+    transition: none;
+    cursor: pointer;
+    position: relative;
+  }
+  .traffic-light:active {
+    box-shadow:
+      inset -1px -1px 0 var(--bevel-highlight),
+      inset 1px 1px 0 var(--bevel-shadow);
+  }
+  .traffic-light svg {
+    opacity: 1;
+    width: 10px;
+    height: 10px;
+    stroke: var(--bzr-black);
+    stroke-width: 2;
+  }
+  /* Remove color-specific styles, all buttons are uniform gray */
+  .traffic-light.close,
+  .traffic-light.minimize,
+  .traffic-light.maximize {
+    background: var(--bzr-surface);
+    border: 1px solid var(--bzr-border);
+  }
+  .traffic-light.close:hover,
+  .traffic-light.minimize:hover,
+  .traffic-light.maximize:hover {
+    background: var(--bzr-surface-light);
+  }
+  .traffic-lights:hover .traffic-light svg {
+    opacity: 1;
+  }
+
+  /* ─── Window Content ─── */
+  .window-body {
+    @apply flex-1 overflow-auto;
+    background: var(--bzr-cream-light);
+    border-top: none;
+  }
+
+  /* ═════════════════════════════════════════
+     RETRO DOCK / TASKBAR (bottom)
+     ═════════════════════════════════════════ */
+  .macos-dock {
+    @apply fixed bottom-0 left-0 right-0 flex items-center px-2 py-0;
+    height: 40px;
+    background: var(--bzr-surface);
+    border-top: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 0 1px 0 var(--bevel-highlight);
+    border-radius: 0;
+    z-index: 9998;
+    gap: 2px;
+    backdrop-filter: none;
+  }
+
+  .dock-item {
+    @apply flex items-center relative;
+    transition: none;
+    cursor: pointer;
+    height: 32px;
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .dock-item:hover {
+    transform: none;
+    background: var(--bzr-surface-light);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow);
+  }
+  .dock-item:active {
+    transform: none;
+    box-shadow:
+      inset -1px -1px 0 var(--bevel-highlight),
+      inset 1px 1px 0 var(--bevel-shadow);
+  }
+
+  .dock-icon {
+    @apply flex items-center justify-center;
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: none;
+  }
+  .dock-item:hover .dock-icon {
+    box-shadow: none;
+  }
+
+  .dock-indicator {
+    @apply mt-0;
+    width: 6px;
+    height: 6px;
+    background: var(--bzr-purple);
+    border-radius: 0;
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .dock-separator {
+    width: 2px;
+    height: 28px;
+    background: var(--bevel-shadow);
+    border-right: 1px solid var(--bevel-highlight);
+    margin: 0 4px;
+    align-self: center;
+  }
+
+  .dock-tooltip {
+    @apply absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-1 whitespace-nowrap pointer-events-none;
+    background: var(--bzr-yellow);
+    border: 1px solid var(--bzr-border);
+    color: var(--bzr-black);
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+    transition: opacity 0.1s;
+    border-radius: 0;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+  }
+  .dock-item:hover .dock-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ═════════════════════════════════════════
+     DESKTOP ICONS
+     ═════════════════════════════════════════ */
+  .desktop-icon {
+    @apply flex flex-col items-center gap-1 p-1 cursor-move select-none touch-none;
+    transition: none;
+    border-radius: 0;
+  }
+  .desktop-icon:hover {
+    background: rgba(109, 0, 120, 0.15);
+    outline: 1px dotted var(--bzr-purple);
+  }
+  .desktop-icon:active {
+    background: rgba(109, 0, 120, 0.25);
+  }
+
+  .desktop-icon-img {
+    @apply flex items-center justify-center;
+    width: 48px;
+    height: 48px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: none;
+  }
+  .desktop-icon:hover .desktop-icon-img {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .desktop-icon-label {
+    @apply text-center max-w-[80px] leading-tight;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--bzr-black);
+    text-shadow:
+      1px 1px 0 var(--bzr-cream),
+      -1px -1px 0 var(--bzr-cream),
+      1px -1px 0 var(--bzr-cream),
+      -1px 1px 0 var(--bzr-cream);
+    line-clamp: 2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
+  }
+
+  /* ═════════════════════════════════════════
+     WINDOW ANIMATIONS
+     ═════════════════════════════════════════ */
+  @keyframes windowOpen {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes windowClose {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+
+  .window-enter {
+    animation: windowOpen 0.15s ease-out forwards;
+  }
+
+  /* ═════════════════════════════════════════
+     RETRO SCROLLBARS
+     ═════════════════════════════════════════ */
+  .window-body::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  }
+  .window-body::-webkit-scrollbar-track {
+    background: repeating-conic-gradient(var(--bzr-surface-light) 0% 25%, var(--bzr-cream-light) 0% 50%) 50% / 4px 4px;
+    border-left: 1px solid var(--bzr-border);
+  }
+  .window-body::-webkit-scrollbar-thumb {
+    background: var(--bzr-surface);
+    border: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow);
+    border-radius: 0;
+  }
+  .window-body::-webkit-scrollbar-thumb:hover {
+    background: var(--bzr-surface-light);
+  }
+  .window-body::-webkit-scrollbar-button {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background: var(--bzr-surface);
+    border: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow);
+  }
+  .window-body::-webkit-scrollbar-corner {
+    background: var(--bzr-surface);
+  }
+
+  /* ═════════════════════════════════════════
+     CONTEXT MENU
+     ═════════════════════════════════════════ */
+  .macos-context-menu {
+    @apply py-0.5 overflow-hidden;
+    background: var(--bzr-surface);
+    border: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow),
+      3px 3px 0 rgba(0, 0, 0, 0.2);
+    min-width: 160px;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .macos-context-menu button {
+    @apply w-full px-3 py-1 text-left flex items-center gap-2;
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    transition: none;
+  }
+  .macos-context-menu button:hover {
+    background: var(--bzr-purple);
+    color: var(--bzr-white);
+  }
+
+  /* ═════════════════════════════════════════
+     RETRO UTILITY CLASSES
+     ═════════════════════════════════════════ */
+
+  /* Beveled raised button */
+  .retro-button {
+    @apply px-3 py-1 cursor-pointer;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    background: var(--bzr-surface);
+    border: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow);
+    color: var(--bzr-black);
+    transition: none;
+  }
+  .retro-button:hover {
+    background: var(--bzr-surface-light);
+  }
+  .retro-button:active {
+    box-shadow:
+      inset -1px -1px 0 var(--bevel-highlight),
+      inset 1px 1px 0 var(--bevel-shadow);
+    padding-top: 6px;
+    padding-bottom: 2px;
+  }
+
+  /* Beveled raised panel */
+  .retro-panel {
+    background: var(--bzr-surface);
+    border: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-highlight),
+      inset -1px -1px 0 var(--bevel-shadow);
+    border-radius: 0;
+  }
+
+  /* Sunken panel (inset) */
+  .retro-inset {
+    background: var(--bzr-cream-light);
+    border: 1px solid var(--bzr-border);
+    box-shadow:
+      inset 1px 1px 0 var(--bevel-shadow),
+      inset -1px -1px 0 var(--bevel-highlight);
+    border-radius: 0;
+  }
+
+  /* Retro divider */
+  .retro-divider {
+    height: 2px;
+    background: var(--bevel-shadow);
+    border-bottom: 1px solid var(--bevel-highlight);
+  }
+
+  /* Dithered background pattern */
+  .retro-dithered {
+    background:
+      repeating-conic-gradient(var(--bzr-surface) 0% 25%, transparent 0% 50%)
+      50% / 4px 4px;
+  }
+
+  /* Scanline overlay */
+  .retro-scanlines::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.03) 2px,
+      rgba(0, 0, 0, 0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+/* ═════════════════════════════════════════
+   MOBILE OVERRIDES
+   ═════════════════════════════════════════ */
+@media (max-width: 768px) {
+  :root {
+    --titlebar-height: 26px;
+    --menubar-height: 24px;
+  }
+
+  .macos-window {
+    min-width: 92vw;
+    max-width: 96vw;
+  }
+
+  .macos-dock {
+    height: 36px;
+  }
+
+  .dock-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .desktop-icon-img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .desktop-icon-label {
+    font-size: 6px;
+  }
+}
+
+/* ═════════════════════════════════════════
+   GLOBAL SCROLLBAR (non-window)
+   ═════════════════════════════════════════ */
+::-webkit-scrollbar {
+  width: 14px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bzr-cream);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bzr-surface);
+  border: 1px solid var(--bzr-border);
+  box-shadow:
+    inset 1px 1px 0 var(--bevel-highlight),
+    inset -1px -1px 0 var(--bevel-shadow);
+}

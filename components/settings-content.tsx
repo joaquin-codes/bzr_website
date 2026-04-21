@@ -16,12 +16,22 @@ const colorOptions = [
   { color: "#F0E4D4", name: "Cream" },
 ]
 
+const bgColorOptions = [
+  { color: "#402244", name: "Deep Purple" },
+  { color: "#5E2723", name: "Deep Red" },
+  { color: "#5E592F", name: "Deep Yellow" },
+  { color: "#2D5A42", name: "Deep Teal" },
+  { color: "#42464A", name: "Slate" },
+  { color: "#B3A897", name: "Classic Beige" },
+  { color: "#222222", name: "Charcoal" },
+]
+
 interface SettingsContentProps {
   setAccentColor: (color: string) => void
 }
 
 export default function SettingsContent({ setAccentColor }: SettingsContentProps) {
-  const { wallpaper, setWallpaper, wallpapersArray } = useDesktop()
+  const { wallpaper, setWallpaper, wallpapersArray, backgroundColor, setBackgroundColor } = useDesktop()
   const [selectedAccent, setSelectedAccent] = useState("#6D0078")
 
   const handleAccentChange = (color: string) => {
@@ -139,6 +149,74 @@ export default function SettingsContent({ setAccentColor }: SettingsContentProps
                       boxShadow: isSelected
                         ? "0 0 0 2px #FAF4EA, 0 0 0 4px #1A1A1A, 3px 3px 0 rgba(0,0,0,0.4)"
                         : "inset 1px 1px 0 rgba(255,255,255,0.3), inset -1px -1px 0 rgba(0,0,0,0.2), 2px 2px 0 rgba(0,0,0,0.15)",
+                      transform: isSelected ? "scale(1.15)" : "scale(1)",
+                      transition: "transform 0.1s, box-shadow 0.1s",
+                    }}
+                  >
+                    {isSelected && (
+                      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <Check style={{ width: 16, height: 16, color: "#fff", filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.6))" }} />
+                      </div>
+                    )}
+                  </button>
+                  <span style={{ fontFamily: "'VT323', monospace", fontSize: "11px", color: "#808080", whiteSpace: "nowrap" }}>
+                    {name}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Background Color */}
+        <div style={{ marginBottom: "28px" }}>
+          <div
+            style={{
+              background: "#C8C0B4",
+              padding: "4px 8px",
+              fontFamily: "'Press Start 2P', monospace",
+              fontSize: "8px",
+              border: "1px solid #1A1A1A",
+              boxShadow: "inset 1px 1px 0 #F4EDE4, inset -1px -1px 0 #808080",
+              marginBottom: "8px",
+            }}
+          >
+            BACKGROUND COLOR
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "10px",
+              padding: "16px",
+              border: "1px solid #1A1A1A",
+              background: "#FAF4EA",
+              boxShadow: "inset 1px 1px 0 #808080, inset -1px -1px 0 #F4EDE4",
+            }}
+          >
+            {bgColorOptions.map(({ color, name }) => {
+              const isSelected = backgroundColor === color && !wallpaper
+              return (
+                <div
+                  key={color}
+                  style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}
+                >
+                  <button
+                    onClick={() => {
+                      setBackgroundColor(color)
+                      setWallpaper("") // Clear wallpaper to show background color
+                    }}
+                    title={name}
+                    style={{
+                      width: "40px",
+                      height: "40px",
+                      background: color,
+                      border: isSelected ? `3px solid ${selectedAccent}` : "2px solid #808080",
+                      cursor: "pointer",
+                      position: "relative",
+                      boxShadow: isSelected
+                        ? `0 0 0 2px #FAF4EA, 0 0 0 4px ${selectedAccent}, 3px 3px 0 rgba(0,0,0,0.4)`
+                        : "inset 1px 1px 0 rgba(255,255,255,0.1), inset -1px -1px 0 rgba(0,0,0,0.3), 2px 2px 0 rgba(0,0,0,0.15)",
                       transform: isSelected ? "scale(1.15)" : "scale(1)",
                       transition: "transform 0.1s, box-shadow 0.1s",
                     }}

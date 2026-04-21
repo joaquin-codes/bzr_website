@@ -82,7 +82,7 @@ interface ContextMenu {
 }
 
 function DesktopContent() {
-  const { wallpaper, files, deleteFile, setFileAsWallpaper, wallpapersArray, setWallpapersArray } = useDesktop()
+  const { wallpaper, files, deleteFile, setFileAsWallpaper, wallpapersArray, setWallpapersArray, backgroundColor } = useDesktop()
   const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null)
   const contextMenuRef = useRef<HTMLDivElement>(null)
 
@@ -251,7 +251,7 @@ function DesktopContent() {
   // Build a lookup for icon colors from the registry
   const appLookup = Object.fromEntries(APP_REGISTRY.map((app) => [app.id, app]))
 
-  // Retro dithered desktop background pattern
+  // Retro dithered desktop background pattern over selected background color
   const desktopStyle: React.CSSProperties = wallpaper
     ? {
         backgroundImage: `url(${wallpaper})`,
@@ -261,8 +261,8 @@ function DesktopContent() {
       }
     : {
         background: `
-          repeating-conic-gradient(#D8D0C4 0% 25%, #E0D8CC 0% 50%) 50% / 4px 4px,
-          linear-gradient(135deg, #E8DFD2 0%, #D4C8B8 100%)
+          repeating-conic-gradient(rgba(255, 255, 255, 0.04) 0% 25%, rgba(0, 0, 0, 0.04) 0% 50%) 50% / 4px 4px,
+          ${backgroundColor}
         `,
       }
 

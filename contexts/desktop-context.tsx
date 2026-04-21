@@ -41,6 +41,9 @@ interface DesktopContextType {
   login: (password: string) => boolean
   logout: () => void
 
+  backgroundColor: string
+  setBackgroundColor: (color: string) => void
+
   videos: BzrVideo[]
   setVideos: React.Dispatch<React.SetStateAction<BzrVideo[]>>
   addVideo: (video: Omit<BzrVideo, "id">) => void
@@ -88,6 +91,7 @@ export function DesktopProvider({ children }: { children: React.ReactNode }) {
   const [wallpapersArray, setWallpapersArray] = useState<string[]>(defaultWallpapers)
   const [videos, setVideos] = useState<BzrVideo[]>(defaultVideos)
   const [merchItems, setMerchItems] = useState<MerchItem[]>(defaultMerchItems)
+  const [backgroundColor, setBackgroundColor] = useState<string>("#402244") // Muted Purple default
 
   const addFile = (file: Omit<DesktopFile, "id" | "createdAt">) => {
     setFiles((prev) => [
@@ -158,6 +162,8 @@ export function DesktopProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated,
         login,
         logout,
+        backgroundColor,
+        setBackgroundColor,
         videos,
         setVideos,
         addVideo,

@@ -208,6 +208,7 @@ export default function Paint() {
           borderBottom: "1px solid #1A1A1A",
           fontFamily: "'VT323', monospace",
           fontSize: "15px",
+          alignItems: "center",
         }}
       >
         <span style={{ cursor: "pointer" }}>File</span>
@@ -216,12 +217,47 @@ export default function Paint() {
         <span style={{ cursor: "pointer" }}>Image</span>
         <span style={{ cursor: "pointer" }}>Options</span>
         <span style={{ cursor: "pointer" }}>Help</span>
+      </div>
 
-        <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "4px" }}>
-          <button onClick={saveDrawing} style={toolBtnStyle(false)}>
-            <Save className="w-3 h-3" style={{ marginRight: 3 }} /> Save
-          </button>
+      {/* ─── Prominent Save Bar ─── */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "4px 8px",
+          background: "#1A1A1A",
+          borderBottom: "2px solid #6D0078",
+          gap: "8px",
+        }}
+      >
+        <span style={{ fontFamily: "'Press Start 2P', monospace", fontSize: "7px", color: "#4A9F6E", letterSpacing: "1px" }}>
+          ✦ BZR PAINT
         </span>
+        <button
+          onClick={saveDrawing}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "5px 14px",
+            background: "#6D0078",
+            color: "#FEFEFE",
+            border: "2px solid #FEFEFE",
+            boxShadow: "0 0 0 1px #6D0078, inset 1px 1px 0 rgba(255,255,255,0.25), 2px 2px 0 #3A003F",
+            cursor: "pointer",
+            fontFamily: "'Press Start 2P', monospace",
+            fontSize: "8px",
+            letterSpacing: "0.5px",
+            transition: "background 0.1s",
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = "#9B00AA" }}
+          onMouseLeave={e => { e.currentTarget.style.background = "#6D0078" }}
+          onMouseDown={e => { e.currentTarget.style.background = "#4A0055" }}
+          onMouseUp={e => { e.currentTarget.style.background = "#9B00AA" }}
+        >
+          <Save className="w-3 h-3" /> SAVE DRAWING
+        </button>
       </div>
 
       {/* Toolbar */}

@@ -1,12 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { User, Palette, Settings, Image, Film, ShoppingBag, Terminal } from "lucide-react"
-import type { LucideIcon } from "lucide-react"
 
 interface DockApp {
   id: string
-  icon: LucideIcon
+  icon: string
   label: string
   color: string
 }
@@ -25,13 +23,13 @@ interface TaskbarProps {
 }
 
 const dockApps: DockApp[] = [
-  { id: "about", icon: User, label: "About BZR", color: "#6D0078" },
-  { id: "videos", icon: Film, label: "Videos", color: "#BB1200" },
-  { id: "merch", icon: ShoppingBag, label: "Merch", color: "#A8A100" },
-  { id: "paint", icon: Palette, label: "Paint", color: "#4A9F6E" },
-  { id: "drawings", icon: Image, label: "Drawings", color: "#808080" },
-  { id: "console", icon: Terminal, label: "Console", color: "#1A1A1A" },
-  { id: "settings", icon: Settings, label: "Settings", color: "#8E8E93" },
+  { id: "about", icon: "/assests/info.png", label: "About BZR", color: "#6D0078" },
+  { id: "videos", icon: "/assests/videos.png", label: "Videos", color: "#BB1200" },
+  { id: "merch", icon: "/assests/merch.png", label: "Merch", color: "#A8A100" },
+  { id: "paint", icon: "/assests/paint.png", label: "Paint", color: "#4A9F6E" },
+  { id: "drawings", icon: "/assests/folder.png", label: "Drawings", color: "#808080" },
+  { id: "console", icon: "/assests/brain.png", label: "Console", color: "#1A1A1A" },
+  { id: "settings", icon: "/assests/antena.png", label: "Settings", color: "#8E8E93" },
 ]
 
 export default function Taskbar({ windows, onWindowClick }: TaskbarProps) {
@@ -158,7 +156,6 @@ export default function Taskbar({ windows, onWindowClick }: TaskbarProps) {
         {/* App buttons */}
         {dockApps.map((app, index) => {
           const isOpen = windows.some((w) => w.id === app.id && w.isOpen)
-          const IconComponent = app.icon
 
           return (
             <div key={app.id} className="flex items-center">
@@ -173,10 +170,16 @@ export default function Taskbar({ windows, onWindowClick }: TaskbarProps) {
                 }}
               >
                 <div className="dock-icon">
-                  <IconComponent
-                    className="w-4 h-4"
-                    strokeWidth={1.8}
-                    style={{ color: app.color }}
+                  <img
+                    src={app.icon}
+                    alt={app.label}
+                    draggable={false}
+                    style={{
+                      width: "22px",
+                      height: "22px",
+                      objectFit: "contain",
+                      imageRendering: "pixelated",
+                    }}
                   />
                 </div>
                 <span

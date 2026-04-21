@@ -95,6 +95,22 @@
     font-family: 'Press Start 2P', monospace;
     font-size: 9px;
   }
+  /* Thin rainbow accent stripe under menubar */
+  .macos-menubar::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg,
+      var(--bzr-purple) 0% 25%,
+      var(--bzr-red) 25% 50%,
+      var(--bzr-yellow) 50% 75%,
+      var(--bzr-teal) 75% 100%
+    );
+    z-index: 10000;
+  }
 
   .macos-menubar .menu-item {
     @apply px-2 py-1 cursor-pointer;
@@ -136,6 +152,7 @@
   }
   .macos-window.focused .macos-titlebar {
     background: var(--titlebar-active);
+    border-bottom: 2px solid rgba(255,255,255,0.15);
   }
   .macos-titlebar .title-text {
     @apply flex-1 text-center pointer-events-none truncate;
@@ -210,9 +227,10 @@
     @apply fixed bottom-0 left-0 right-0 flex items-center px-2 py-0;
     height: 40px;
     background: var(--bzr-surface);
-    border-top: 1px solid var(--bzr-border);
+    border-top: 2px solid var(--bzr-border);
     box-shadow:
-      inset 0 1px 0 var(--bevel-highlight);
+      inset 0 1px 0 var(--bevel-highlight),
+      0 -1px 0 var(--bzr-purple);
     border-radius: 0;
     z-index: 9998;
     gap: 2px;
@@ -258,12 +276,13 @@
     @apply mt-0;
     width: 6px;
     height: 6px;
-    background: var(--bzr-purple);
+    background: var(--bzr-red);
     border-radius: 0;
     position: absolute;
     bottom: 2px;
     left: 50%;
     transform: translateX(-50%);
+    box-shadow: 0 0 3px var(--bzr-red);
   }
 
   .dock-separator {
@@ -277,16 +296,16 @@
 
   .dock-tooltip {
     @apply absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-1 whitespace-nowrap pointer-events-none;
-    background: var(--bzr-yellow);
-    border: 1px solid var(--bzr-border);
-    color: var(--bzr-black);
+    background: var(--bzr-black);
+    border: 1px solid var(--bzr-red);
+    color: var(--bzr-yellow);
     font-family: 'VT323', monospace;
     font-size: 14px;
     opacity: 0;
     transform: translateX(-50%) translateY(4px);
     transition: opacity 0.1s;
     border-radius: 0;
-    box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
   }
   .dock-item:hover .dock-tooltip {
     opacity: 1;
@@ -302,26 +321,13 @@
     border-radius: 0;
   }
   .desktop-icon:hover {
-    background: rgba(109, 0, 120, 0.15);
-    outline: 1px dotted var(--bzr-purple);
+    background: rgba(74, 159, 110, 0.12);
+    outline: 1px dotted var(--bzr-teal);
   }
   .desktop-icon:active {
-    background: rgba(109, 0, 120, 0.25);
+    background: rgba(74, 159, 110, 0.22);
   }
 
-  .desktop-icon-img {
-    @apply flex items-center justify-center;
-    width: 48px;
-    height: 48px;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    transition: none;
-  }
-  .desktop-icon:hover .desktop-icon-img {
-    transform: none;
-    box-shadow: none;
-  }
 
   .desktop-icon-label {
     @apply text-center max-w-[80px] leading-tight;
@@ -509,6 +515,60 @@
     pointer-events: none;
     z-index: 1;
   }
+
+  /* ═════════════════════════════════════════
+     SWIRL BACKGROUND ANIMATIONS
+     ═════════════════════════════════════════ */
+  @keyframes swirlSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  @keyframes swirlFloat {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    50%      { transform: rotate(180deg) translateY(-15px); }
+  }
+
+  .swirl-element {
+    will-change: transform;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* ═════════════════════════════════════════
+     DESKTOP ICON — IMAGE MODE
+     ═════════════════════════════════════════ */
+  .desktop-icon-img {
+    @apply flex items-center justify-center;
+    width: 56px;
+    height: 56px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: none;
+    overflow: hidden;
+  }
+  .desktop-icon:hover .desktop-icon-img {
+    transform: none;
+    box-shadow: none;
+    filter: brightness(1.1) contrast(1.05);
+  }
+  .desktop-icon:active .desktop-icon-img {
+    filter: brightness(0.9);
+  }
+
+  /* ═════════════════════════════════════════
+     ENHANCED COLOR ACCENT UTILITIES
+     ═════════════════════════════════════════ */
+  .bzr-accent-purple { color: var(--bzr-purple); }
+  .bzr-accent-red    { color: var(--bzr-red); }
+  .bzr-accent-yellow { color: var(--bzr-yellow); }
+  .bzr-accent-teal   { color: var(--bzr-teal); }
+
+  .bzr-bg-purple { background-color: var(--bzr-purple); }
+  .bzr-bg-red    { background-color: var(--bzr-red); }
+  .bzr-bg-yellow { background-color: var(--bzr-yellow); }
+  .bzr-bg-teal   { background-color: var(--bzr-teal); }
 }
 
 /* ═════════════════════════════════════════

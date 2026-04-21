@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useEffect, useRef } from "react"
 import DesktopIcon from "./desktop-icon"
 import Window from "./window"
 import Taskbar from "./taskbar"
-import { User, Palette, Settings, Image, Film, ShoppingBag, Terminal, ShieldAlert } from "lucide-react"
+import { ShieldAlert } from "lucide-react"
 import Paint from "./paint"
 import SettingsContent from "./settings-content"
 import { DesktopProvider, useDesktop } from "@/contexts/desktop-context"
@@ -24,7 +24,7 @@ import type { LucideIcon } from "lucide-react"
 interface AppDefinition {
   id: string
   title: string
-  icon: LucideIcon
+  icon: LucideIcon | string
   color: string
   showOnDesktop: boolean
   defaultPosition: { x: number; y: number }
@@ -32,14 +32,25 @@ interface AppDefinition {
 }
 
 const APP_REGISTRY: AppDefinition[] = [
-  { id: "about", title: "About BZR", icon: User, color: "#6D0078", showOnDesktop: true, defaultPosition: { x: 24, y: 52 }, component: "AboutBzr" },
-  { id: "videos", title: "Videos", icon: Film, color: "#BB1200", showOnDesktop: true, defaultPosition: { x: 24, y: 152 }, component: "Videos" },
-  { id: "merch", title: "Merch", icon: ShoppingBag, color: "#A8A100", showOnDesktop: true, defaultPosition: { x: 24, y: 252 }, component: "Merch" },
-  { id: "paint", title: "Paint", icon: Palette, color: "#4A9F6E", showOnDesktop: true, defaultPosition: { x: 24, y: 352 }, component: "Paint" },
-  { id: "drawings", title: "Drawings", icon: Image, color: "#808080", showOnDesktop: true, defaultPosition: { x: 24, y: 452 }, component: "Drawings" },
-  { id: "console", title: "Console", icon: Terminal, color: "#1A1A1A", showOnDesktop: true, defaultPosition: { x: 120, y: 52 }, component: "Console" },
-  { id: "settings", title: "Settings", icon: Settings, color: "#8E8E93", showOnDesktop: true, defaultPosition: { x: 120, y: 152 }, component: "Settings" },
+  { id: "about", title: "About BZR", icon: "/assests/info.png", color: "#6D0078", showOnDesktop: true, defaultPosition: { x: 24, y: 52 }, component: "AboutBzr" },
+  { id: "videos", title: "Videos", icon: "/assests/videos.png", color: "#BB1200", showOnDesktop: true, defaultPosition: { x: 24, y: 172 }, component: "Videos" },
+  { id: "merch", title: "Merch", icon: "/assests/merch.png", color: "#A8A100", showOnDesktop: true, defaultPosition: { x: 24, y: 292 }, component: "Merch" },
+  { id: "paint", title: "Paint", icon: "/assests/paint.png", color: "#4A9F6E", showOnDesktop: true, defaultPosition: { x: 24, y: 412 }, component: "Paint" },
+  { id: "drawings", title: "Drawings", icon: "/assests/folder.png", color: "#808080", showOnDesktop: true, defaultPosition: { x: 124, y: 52 }, component: "Drawings" },
+  { id: "console", title: "Console", icon: "/assests/brain.png", color: "#1A1A1A", showOnDesktop: true, defaultPosition: { x: 124, y: 172 }, component: "Console" },
+  { id: "settings", title: "Settings", icon: "/assests/antena.png", color: "#8E8E93", showOnDesktop: true, defaultPosition: { x: 124, y: 292 }, component: "Settings" },
   { id: "admin", title: "BZR Admin", icon: ShieldAlert, color: "#BB1200", showOnDesktop: false, defaultPosition: { x: 200, y: 100 }, component: "Admin" },
+]
+
+/* ─── Swirl decorations for desktop background ─── */
+const SWIRL_DECORATIONS = [
+  { src: "/assests/Purple%20Spiral.png", size: 220, top: "8%", left: "75%", duration: 25, opacity: 0.12, delay: 0 },
+  { src: "/assests/Teal%20Spiral.png", size: 160, top: "55%", left: "60%", duration: 30, opacity: 0.09, delay: 5 },
+  { src: "/assests/Red%20Spiral.png", size: 180, top: "30%", left: "85%", duration: 35, opacity: 0.08, delay: 10 },
+  { src: "/assests/Yellow%20Spiral.png", size: 140, top: "70%", left: "20%", duration: 28, opacity: 0.10, delay: 3 },
+  { src: "/assests/Red%20Asterisk.png", size: 60, top: "15%", left: "45%", duration: 18, opacity: 0.07, delay: 7 },
+  { src: "/assests/Teal%20Asterisk.png", size: 50, top: "80%", left: "80%", duration: 22, opacity: 0.08, delay: 12 },
+  { src: "/assests/Purple%20Asterisk.png", size: 45, top: "45%", left: "35%", duration: 20, opacity: 0.06, delay: 2 },
 ]
 
 // ─── Types ───
@@ -64,8 +75,16 @@ interface WindowState {
 
 // ─── Desktop Content ───
 
+interface ContextMenu {
+  x: number
+  y: number
+  iconId: string
+}
+
 function DesktopContent() {
-  const { wallpaper } = useDesktop()
+  const { wallpaper, files, deleteFile, setFileAsWallpaper, wallpapersArray, setWallpapersArray } = useDesktop()
+  const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null)
+  const contextMenuRef = useRef<HTMLDivElement>(null)
 
   const [iconPositions, setIconPositions] = useState<IconPosition[]>(
     APP_REGISTRY.filter((app) => app.showOnDesktop).map((app) => ({
@@ -99,6 +118,46 @@ function DesktopContent() {
   const moveIcon = useCallback((id: string, left: number, top: number) => {
     setIconPositions((prev) => prev.map((icon) => (icon.id === id ? { ...icon, left, top } : icon)))
   }, [])
+
+  // Close context menu on outside click
+  useEffect(() => {
+    const handleClick = () => setContextMenu(null)
+    if (contextMenu) {
+      window.addEventListener("click", handleClick)
+      return () => window.removeEventListener("click", handleClick)
+    }
+  }, [contextMenu])
+
+  const handleIconRightClick = useCallback((e: React.MouseEvent, iconId: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setContextMenu({ x: e.clientX, y: e.clientY, iconId })
+  }, [])
+
+  const handleDeleteIcon = useCallback((iconId: string) => {
+    // For file-based icons (drawings), delete the file
+    const file = files.find((f) => f.id === iconId)
+    if (file) {
+      deleteFile(iconId)
+    }
+    setContextMenu(null)
+  }, [files, deleteFile])
+
+  const handleSetAsWallpaper = useCallback((iconId: string) => {
+    // Check if it's a saved drawing/file
+    const file = files.find((f) => f.id === iconId)
+    if (file && file.content) {
+      setWallpapersArray([...wallpapersArray, file.content])
+      setContextMenu(null)
+      return
+    }
+    // Otherwise use the app's PNG icon as wallpaper if it's an image
+    const app = APP_REGISTRY.find((a) => a.id === iconId)
+    if (app && typeof app.icon === "string") {
+      setWallpapersArray([...wallpapersArray, app.icon])
+    }
+    setContextMenu(null)
+  }, [files, wallpapersArray, setWallpapersArray])
 
   const openWindow = useCallback(
     (id: string) => {
@@ -212,6 +271,30 @@ function DesktopContent() {
       className="h-screen w-screen overflow-hidden relative"
       style={desktopStyle}
     >
+      {/* ─── Spinning Swirl Background Decorations ─── */}
+      <div className="swirl-container" style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0, overflow: "hidden" }}>
+        {SWIRL_DECORATIONS.map((swirl, i) => (
+          <img
+            key={i}
+            src={swirl.src}
+            alt=""
+            draggable={false}
+            className="swirl-element"
+            style={{
+              position: "absolute",
+              width: swirl.size,
+              height: swirl.size,
+              top: swirl.top,
+              left: swirl.left,
+              opacity: swirl.opacity,
+              animation: `swirlSpin ${swirl.duration}s linear infinite`,
+              animationDelay: `${swirl.delay}s`,
+              filter: "blur(0.5px)",
+            }}
+          />
+        ))}
+      </div>
+
       {/* Desktop Icons */}
       {iconPositions.map(({ id, left, top }) => {
         const app = appLookup[id]
@@ -227,9 +310,85 @@ function DesktopContent() {
             color={app.color}
             onDoubleClick={() => openWindow(id)}
             onDragEnd={moveIcon}
+            onContextMenu={(e) => handleIconRightClick(e, id)}
           />
         )
       })}
+
+      {/* Right-click Context Menu */}
+      {contextMenu && (
+        <div
+          ref={contextMenuRef}
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            position: "fixed",
+            left: contextMenu.x,
+            top: contextMenu.y,
+            zIndex: 99999,
+            background: "var(--bzr-surface)",
+            border: "1px solid var(--bzr-border)",
+            boxShadow: "inset 1px 1px 0 var(--bevel-highlight), inset -1px -1px 0 var(--bevel-shadow), 3px 3px 0 rgba(0,0,0,0.25)",
+            minWidth: "180px",
+            fontFamily: "'VT323', monospace",
+            fontSize: "16px",
+          }}
+        >
+          <div
+            style={{
+              padding: "3px 8px",
+              background: "var(--bzr-purple)",
+              color: "#fff",
+              fontFamily: "'Press Start 2P', monospace",
+              fontSize: "7px",
+              letterSpacing: "0.5px",
+              marginBottom: "2px",
+            }}
+          >
+            {APP_REGISTRY.find(a => a.id === contextMenu.iconId)?.title ?? contextMenu.iconId}
+          </div>
+          <button
+            style={{
+              display: "block", width: "100%", textAlign: "left",
+              padding: "4px 12px", background: "none", border: "none",
+              cursor: "pointer", fontFamily: "'VT323', monospace", fontSize: "16px",
+              color: "var(--bzr-black)",
+            }}
+            onMouseEnter={e => (e.currentTarget.style.background = "var(--bzr-purple)", e.currentTarget.style.color = "#fff")}
+            onMouseLeave={e => (e.currentTarget.style.background = "none", e.currentTarget.style.color = "var(--bzr-black)")}
+            onClick={() => handleSetAsWallpaper(contextMenu.iconId)}
+          >
+            🖼 Set Icon as Wallpaper
+          </button>
+          <div style={{ height: "1px", background: "var(--bevel-shadow)", borderBottom: "1px solid var(--bevel-highlight)", margin: "2px 0" }} />
+          <button
+            style={{
+              display: "block", width: "100%", textAlign: "left",
+              padding: "4px 12px", background: "none", border: "none",
+              cursor: "pointer", fontFamily: "'VT323', monospace", fontSize: "16px",
+              color: "var(--bzr-red)",
+            }}
+            onMouseEnter={e => (e.currentTarget.style.background = "var(--bzr-red)", e.currentTarget.style.color = "#fff")}
+            onMouseLeave={e => (e.currentTarget.style.background = "none", e.currentTarget.style.color = "var(--bzr-red)")}
+            onClick={() => handleDeleteIcon(contextMenu.iconId)}
+          >
+            🗑 Delete
+          </button>
+          <div style={{ height: "1px", background: "var(--bevel-shadow)", borderBottom: "1px solid var(--bevel-highlight)", margin: "2px 0" }} />
+          <button
+            style={{
+              display: "block", width: "100%", textAlign: "left",
+              padding: "4px 12px", background: "none", border: "none",
+              cursor: "pointer", fontFamily: "'VT323', monospace", fontSize: "16px",
+              color: "var(--bzr-black)",
+            }}
+            onMouseEnter={e => (e.currentTarget.style.background = "var(--bzr-teal)", e.currentTarget.style.color = "#fff")}
+            onMouseLeave={e => (e.currentTarget.style.background = "none", e.currentTarget.style.color = "var(--bzr-black)")}
+            onClick={() => { openWindow(contextMenu.iconId); setContextMenu(null) }}
+          >
+            ▶ Open
+          </button>
+        </div>
+      )}
 
       {/* Windows */}
       {windows.map(

@@ -1,28 +1,31 @@
 "use client"
 
 import { useRef, useEffect, useState } from "react"
+import type React from "react"
 import type { LucideIcon } from "lucide-react"
 
 interface DesktopIconProps {
   id: string
   left: number
   top: number
-  icon: LucideIcon
+  icon: LucideIcon | string
   label: string
   color: string
   onDoubleClick: () => void
   onDragEnd: (id: string, left: number, top: number) => void
+  onContextMenu?: (e: React.MouseEvent) => void
 }
 
 export default function DesktopIcon({
   id,
   left,
   top,
-  icon: Icon,
+  icon,
   label,
   color,
   onDoubleClick,
   onDragEnd,
+  onContextMenu,
 }: DesktopIconProps) {
   const iconRef = useRef<HTMLDivElement>(null)
   const isDragging = useRef(false)
@@ -47,8 +50,8 @@ export default function DesktopIcon({
   }, [left, top])
 
   useEffect(() => {
-    const icon = iconRef.current
-    if (!icon) return
+    const iconEl = iconRef.current
+    if (!iconEl) return
 
     const MENUBAR_HEIGHT = 28
     const DOCK_HEIGHT = 70
@@ -68,8 +71,8 @@ export default function DesktopIcon({
 
       touchTimeout.current = setTimeout(() => {
         isDragging.current = true
-        icon.style.opacity = "0.7"
-        icon.style.transform = "scale(1.05)"
+        iconEl.style.opacity = "0.7"
+        iconEl.style.transform = "scale(1.05)"
       }, 300)
     }
 
@@ -81,8 +84,8 @@ export default function DesktopIcon({
       const newLeft = touch.clientX - startPos.current.x
       const newTop = touch.clientY - startPos.current.y
 
-      const maxX = window.innerWidth - icon.offsetWidth
-      const maxY = window.innerHeight - icon.offsetHeight - DOCK_HEIGHT
+      const maxX = window.innerWidth - iconEl.offsetWidth
+      const maxY = window.innerHeight - iconEl.offsetHeight - DOCK_HEIGHT
 
       const boundedLeft = Math.max(0, Math.min(newLeft, maxX))
       const boundedTop = Math.max(MENUBAR_HEIGHT, Math.min(newTop, maxY))
@@ -95,8 +98,8 @@ export default function DesktopIcon({
         clearTimeout(touchTimeout.current)
       }
 
-      icon.style.opacity = "1"
-      icon.style.transform = ""
+      iconEl.style.opacity = "1"
+      iconEl.style.transform = ""
 
       if (isDragging.current) {
         onDragEnd(id, position.left, position.top)
@@ -129,8 +132,8 @@ export default function DesktopIcon({
       const newLeft = e.clientX - startPos.current.x
       const newTop = e.clientY - startPos.current.y
 
-      const maxX = window.innerWidth - icon.offsetWidth
-      const maxY = window.innerHeight - icon.offsetHeight - DOCK_HEIGHT
+      const maxX = window.innerWidth - iconEl.offsetWidth
+      const maxY = window.innerHeight - iconEl.offsetHeight - DOCK_HEIGHT
 
       const boundedLeft = Math.max(0, Math.min(newLeft, maxX))
       const boundedTop = Math.max(MENUBAR_HEIGHT, Math.min(newTop, maxY))
@@ -145,23 +148,23 @@ export default function DesktopIcon({
       }
     }
 
-    icon.addEventListener("touchstart", handleTouchStart, { passive: false })
+    iconEl.addEventListener("touchstart", handleTouchStart, { passive: false })
     window.addEventListener("touchmove", handleTouchMove, { passive: true })
     window.addEventListener("touchend", handleTouchEnd)
 
     if (!isMobile) {
-      icon.addEventListener("mousedown", handleMouseDown)
+      iconEl.addEventListener("mousedown", handleMouseDown)
       window.addEventListener("mousemove", handleMouseMove)
       window.addEventListener("mouseup", handleMouseUp)
     }
 
     return () => {
-      icon.removeEventListener("touchstart", handleTouchStart)
+      iconEl.removeEventListener("touchstart", handleTouchStart)
       window.removeEventListener("touchmove", handleTouchMove)
       window.removeEventListener("touchend", handleTouchEnd)
 
       if (!isMobile) {
-        icon.removeEventListener("mousedown", handleMouseDown)
+        iconEl.removeEventListener("mousedown", handleMouseDown)
         window.removeEventListener("mousemove", handleMouseMove)
         window.removeEventListener("mouseup", handleMouseUp)
       }
@@ -172,6 +175,8 @@ export default function DesktopIcon({
     }
   }, [id, onDragEnd, onDoubleClick, isMobile, position])
 
+  const isImageIcon = typeof icon === "string"
+
   return (
     <div
       ref={iconRef}
@@ -181,16 +186,40 @@ export default function DesktopIcon({
         top: position.top,
       }}
       onDoubleClick={isMobile ? undefined : onDoubleClick}
+      onContextMenu={onContextMenu}
     >
-      <div
-        className="desktop-icon-img"
-        style={{
-          background: color,
-          border: "1px solid #1A1A1A",
-          boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.3), inset -1px -1px 0 rgba(0,0,0,0.2)",
-        }}
-      >
-        <Icon className="w-6 h-6 text-white" strokeWidth={1.8} />
+      <div className="desktop-icon-img">
+        {isImageIcon ? (
+          <img
+            src={icon}
+            alt={label}
+            draggable={false}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              imageRendering: "pixelated",
+            }}
+          />
+        ) : (() => {
+          const Icon = icon
+          return (
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: color,
+                border: "1px solid #1A1A1A",
+                boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.3), inset -1px -1px 0 rgba(0,0,0,0.2)",
+              }}
+            >
+              <Icon className="w-6 h-6 text-white" strokeWidth={1.8} />
+            </div>
+          )
+        })()}
       </div>
       <span className="desktop-icon-label">
         {label}
